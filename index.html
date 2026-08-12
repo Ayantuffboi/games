@@ -45,7 +45,7 @@
 
     <!-- Initial State Button -->
     <div id="setup-area">
-        <button id="start-btn">Lock Device Environment</button>
+        <button id="start-btn">PLAY</button>
     </div>
 
     <!-- Active Locked State UI -->
@@ -53,7 +53,7 @@
         <h1>🔒 Environment Locked</h1>
         <p>LOL your locked</p>
         <p>To unlock, you must type the secret word completely:</p>
-        <p class="secret-word" id="target-word">nanohydroxyapitite</p>
+        <p class="secret-word" id="target-word">find out LOL</p>
         <p>Current input string: <span id="current-input" style="color: #00ffff; font-family: monospace; font-size: 1.3rem;">""</span></p>
     </div>
 
@@ -73,7 +73,7 @@
                 
                 // 2. Lock the physical keyboard layout keys (including Escape)
                 if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
-                    await navigator.keyboard.lock(["Escape", "Tab"]);
+                    await navigator.keyboard.lock([]);
                 }
 
                 // 3. Update the user interface to reflect locked state
