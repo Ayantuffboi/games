@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Keyboard Lock Test</title>
+    <title>Hard Click</title>
     <style>
         body {
             font-family: sans-serif;
@@ -13,62 +13,124 @@
             justify-content: center;
             height: 100vh;
             margin: 0;
-            background-color: #f0f2f5;
+            background-color: #111;
+            color: #fff;
+            overflow: hidden;
         }
         button {
             padding: 15px 30px;
             font-size: 1.2rem;
             cursor: pointer;
-            background-color: #007bff;
+            background-color: #dc3545;
             color: white;
             border: none;
             border-radius: 5px;
-        }
-        #status {
-            margin-top: 20px;
             font-weight: bold;
+        }
+        #lock-overlay {
+            display: none;
+            text-align: center;
+        }
+        .secret-word {
+            color: #ffc107;
+            font-family: monospace;
+            font-size: 1.5rem;
+            background: #222;
+            padding: 5px 10px;
+            border-radius: 4px;
         }
     </style>
 </head>
 <body>
 
-    <button id="start-btn">Go Fullscreen & Lock Keyboard</button>
-    <p id="status">Status: Waiting for user action...</p>
+    <!-- Initial State Button -->
+    <div id="setup-area">
+        <button id="start-btn">Lock Device Environment</button>
+    </div>
+
+    <!-- Active Locked State UI -->
+    <div id="lock-overlay">
+        <h1>🔒 Environment Locked</h1>
+        <p>LOL your locked</p>
+        <p>To unlock, you must type the secret word completely:</p>
+        <p class="secret-word" id="target-word">nanohydroxyapitite</p>
+        <p>Current input string: <span id="current-input" style="color: #00ffff; font-family: monospace; font-size: 1.3rem;">""</span></p>
+    </div>
 
     <script>
         const btn = document.getElementById('start-btn');
-        const statusText = document.getElementById('status');
+        const setupArea = document.getElementById('setup-area');
+        const lockOverlay = document.getElementById('lock-overlay');
+        const currentInputDisplay = document.getElementById('current-input');
+        
+        const SECRET_TARGET = "nanohydroxyapitite";
+        let typedBuffer = "";
 
         btn.addEventListener('click', async () => {
             try {
-                // 1. Enter Fullscreen (Mandatory for Keyboard Lock)
+                // 1. Trigger Fullscreen
                 await document.documentElement.requestFullscreen();
-                statusText.innerText = "Status: Fullscreen active. Requesting lock...";
-
-                // 2. Check Browser Feature Support
+                
+                // 2. Lock the physical keyboard layout keys (including Escape)
                 if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
-                    
-                    // 3. Lock keys (Example: Escape, Tab, Alt+Tab combos)
-                    // Leave array empty [] to attempt locking all system keys
                     await navigator.keyboard.lock(["Escape", "Tab"]);
-                    
-                    statusText.innerText = "Status: Keyboard Locked! Press Esc (hold) or Alt+F4 to exit.";
-                } else {
-                    statusText.innerText = "Status: Error. Your browser does not support the Keyboard Lock API.";
                 }
+
+                // 3. Update the user interface to reflect locked state
+                setupArea.style.display = "none";
+                lockOverlay.style.display = "block";
+                typedBuffer = "";
+                currentInputDisplay.innerText = `""`;
+
             } catch (error) {
-                statusText.innerText = `Status: Error failed initialization: ${error.message}`;
-                console.error(error);
+                alert(`Initialization failed: ${error.message}`);
             }
         });
 
-        // Optional: Clean up state if user exits fullscreen manually
+        // 4. Capture every key press event to check for the password
+        document.addEventListener('keydown', (event) => {
+            // Prevent standard single-tap Escape actions inside the document frame
+            if (event.key === "Escape") {
+                event.preventDefault();
+            }
+
+            // Ignore system meta keys like Shift, Control, Alt
+            if (event.key.length > 1) return; 
+
+            // Add the pressed key character to our typing tracker log
+            typedBuffer += event.key.toLowerCase();
+
+            // Prune the tracker so it never grows longer than the password string length
+            if (typedBuffer.length > SECRET_TARGET.length) {
+                typedBuffer = typedBuffer.substring(typedBuffer.length - SECRET_TARGET.length);
+            }
+
+            // Display current input state to the user
+            currentInputDisplay.innerText = `"${typedBuffer}"`;
+
+            // 5. Evaluate if password matches target string sequence
+            if (typedBuffer === SECRET_TARGET) {
+                unlockEnvironment();
+            }
+        });
+
+        function unlockEnvironment() {
+            // Terminate keyboard software lock layer
+            if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
+                navigator.keyboard.unlock();
+            }
+            // Drop out of fullscreen mode 
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+        }
+
+        // Reset screen state natively if the user bypasses via browser hold-ESC override
         document.addEventListener('fullscreenchange', () => {
             if (!document.fullscreenElement) {
-                if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
-                    navigator.keyboard.unlock();
-                }
-                statusText.innerText = "Status: Exited fullscreen. Keyboard unlocked.";
+                setupArea.style.display = "block";
+                lockOverlay.style.display = "none";
+                typedBuffer = "";
             }
         });
     </script>
