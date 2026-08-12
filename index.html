@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyboard Lock Test</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        #status {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="start-btn">Go Fullscreen & Lock Keyboard</button>
+    <p id="status">Status: Waiting for user action...</p>
+
+    <script>
+        const btn = document.getElementById('start-btn');
+        const statusText = document.getElementById('status');
+
+        btn.addEventListener('click', async () => {
+            try {
+                // 1. Enter Fullscreen (Mandatory for Keyboard Lock)
+                await document.documentElement.requestFullscreen();
+                statusText.innerText = "Status: Fullscreen active. Requesting lock...";
+
+                // 2. Check Browser Feature Support
+                if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
+                    
+                    // 3. Lock keys (Example: Escape, Tab, Alt+Tab combos)
+                    // Leave array empty [] to attempt locking all system keys
+                    await navigator.keyboard.lock(["Escape", "Tab"]);
+                    
+                    statusText.innerText = "Status: Keyboard Locked! Press Esc (hold) or Alt+F4 to exit.";
+                } else {
+                    statusText.innerText = "Status: Error. Your browser does not support the Keyboard Lock API.";
+                }
+            } catch (error) {
+                statusText.innerText = `Status: Error failed initialization: ${error.message}`;
+                console.error(error);
+            }
+        });
+
+        // Optional: Clean up state if user exits fullscreen manually
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
+                    navigator.keyboard.unlock();
+                }
+                statusText.innerText = "Status: Exited fullscreen. Keyboard unlocked.";
+            }
+        });
+    </script>
+</body>
+</html>
