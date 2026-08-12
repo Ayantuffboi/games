@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hard Click</title>
+    <title>Strict Keyboard Lock Environment</title>
     <style>
         body {
             font-family: sans-serif;
@@ -16,6 +16,7 @@
             background-color: #111;
             color: #fff;
             overflow: hidden;
+            user-select: none;
         }
         button {
             padding: 15px 30px;
@@ -26,6 +27,10 @@
             border: none;
             border-radius: 5px;
             font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        button:active {
+            transform: scale(0.98);
         }
         #lock-overlay {
             display: none;
@@ -34,111 +39,127 @@
         .secret-word {
             color: #ffc107;
             font-family: monospace;
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             background: #222;
-            padding: 5px 10px;
+            padding: 8px 15px;
+            border-radius: 4px;
+            border: 1px solid #333;
+            letter-spacing: 1px;
+        }
+        #current-input {
+            color: #00ffff; 
+            font-family: monospace; 
+            font-size: 1.4rem;
+            background: #002b36;
+            padding: 4px 10px;
             border-radius: 4px;
         }
     </style>
 </head>
 <body>
 
-    <!-- Initial State Button -->
+    <!-- Initial Screen Setup Layout -->
     <div id="setup-area">
-        <button id="start-btn">PLAY</button>
+        <button id="start-btn">Lock Device Environment</button>
     </div>
 
-    <!-- Active Locked State UI -->
+    <!-- Active Locked Mode Layout -->
     <div id="lock-overlay">
-        <h1>🔒 Environment Locked</h1>
-        <p>LOL your locked</p>
-        <p>To unlock, you must type the secret word completely:</p>
-        <p class="secret-word" id="target-word">find out LOL</p>
-        <p>Current input string: <span id="current-input" style="color: #00ffff; font-family: monospace; font-size: 1.3rem;">""</span></p>
+        <h1>🔒 System Workspace Locked</h1>
+        <p>Standard browser hotkeys and single Escape triggers are intercepted.</p>
+        <p>To drop the lock layer, type out the signature key string:</p>
+        <p class="secret-word">nanohydroxyapitite</p>
+        <p>Your input buffer: <span id="current-input">""</span></p>
     </div>
 
-    <script><script>
-    const btn = document.getElementById('start-btn');
-    const setupArea = document.getElementById('setup-area');
-    const lockOverlay = document.getElementById('lock-overlay');
-    const currentInputDisplay = document.getElementById('current-input');
-    
-    const SECRET_TARGET = "nanohydroxyapitite";
-    let typedBuffer = "";
+    <script>
+        const btn = document.getElementById('start-btn');
+        const setupArea = document.getElementById('setup-area');
+        const lockOverlay = document.getElementById('lock-overlay');
+        const currentInputDisplay = document.getElementById('current-input');
+        
+        const SECRET_TARGET = "nanohydroxyapitite";
+        let typedBuffer = "";
 
-    btn.addEventListener('click', async () => {
-        try {
-            // 1. Force Fullscreen
-            await document.documentElement.requestFullscreen();
+        // Trigger safe launch environment sequence
+        btn.addEventListener('click', async () => {
+            try {
+                // 1. Force the page frame into structural element Fullscreen
+                await document.documentElement.requestFullscreen();
+                
+                // 2. Request total hardware keyboard control level lock
+                if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
+                    await navigator.keyboard.lock([]); 
+                }
+
+                // 3. Clean and redraw layout views instantly
+                setupArea.style.display = "none";
+                lockOverlay.style.display = "block";
+                typedBuffer = "";
+                currentInputDisplay.innerText = `""`;
+
+            } catch (error) {
+                alert(`System deployment failed. Ensure you are accessing over HTTPS: ${error.message}`);
+            }
+        });
+
+        // Heavy-duty key down interception matrix 
+        document.addEventListener('keydown', (event) => {
             
-            // 2. Clear out any arrays to target ALL key signatures globally
-            if ('keyboard' in navigator && 'lock' in navigator.keyboard) {
-                await navigator.keyboard.lock([]); 
+            // Trap and swallow single-tap functional key signals immediately
+            if (event.key === "Escape" || event.key === "Tab") {
+                event.preventDefault();
+                event.stopPropagation();
             }
 
-            // 3. Swap user interfaces safely
-            setupArea.style.display = "none";
-            lockOverlay.style.display = "block";
-            typedBuffer = "";
-            currentInputDisplay.innerText = `""`;
+            // Trap compound browser shortcuts (Ctrl+W, Ctrl+Shift+T, Ctrl+T, etc.)
+            if (event.ctrlKey || event.metaKey || event.altKey) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
 
-        } catch (error) {
-            alert(`Initialization failed: ${error.message}`);
-        }
-    });
+            // Skip execution on system functional flags (Shift, CapsLock, etc.)
+            if (event.key.length > 1) return;
 
-    // 4. Heavy-duty event capture to trap browser shortcuts explicitly
-    document.addEventListener('keydown', (event) => {
-        
-        // Block basic single commands
-        if (event.key === "Escape" || event.key === "Tab") {
+            // Stop default letter triggers (Prevents Shift+T from firing browser layout events)
             event.preventDefault();
             event.stopPropagation();
+
+            // Append the actual character sequence value to text monitoring array
+            typedBuffer += event.key.toLowerCase();
+
+            // Prune old buffer entries so it only logs text matching password length
+            if (typedBuffer.length > SECRET_TARGET.length) {
+                typedBuffer = typedBuffer.substring(typedBuffer.length - SECRET_TARGET.length);
+            }
+
+            // Refresh UI interface screen readout
+            currentInputDisplay.innerText = `"${typedBuffer}"`;
+
+            // Validate match state
+            if (typedBuffer === SECRET_TARGET) {
+                unlockEnvironment();
+            }
+        }, { capture: true }); // Capture mode overrides parent frame response triggers
+
+        // Handle structural teardown actions cleanly
+        function unlockEnvironment() {
+            if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
+                navigator.keyboard.unlock();
+            }
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
         }
 
-        // Trap CTRL combos natively (Ctrl+W, Ctrl+Shift+T, etc.)
-        if (event.ctrlKey || event.metaKey) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-
-        // Skip operational functional keys so they don't break string tracking
-        if (event.key.length > 1) return; 
-
-        // Block Shift+T from acting out of context, capture key organically
-        event.preventDefault(); 
-
-        // Update the password matching engine array
-        typedBuffer += event.key.toLowerCase();
-
-        if (typedBuffer.length > SECRET_TARGET.length) {
-            typedBuffer = typedBuffer.substring(typedBuffer.length - SECRET_TARGET.length);
-        }
-
-        currentInputDisplay.innerText = `"${typedBuffer}"`;
-
-        // 5. Release when password string matches
-        if (typedBuffer === SECRET_TARGET) {
-            unlockEnvironment();
-        }
-    }, { capture: true }); // "capture: true" forces our script to process keys before the browser can!
-
-    function unlockEnvironment() {
-        if ('keyboard' in navigator && 'unlock' in navigator.keyboard) {
-            navigator.keyboard.unlock();
-        }
-        if (document.fullscreenElement) {
-            document.exitFullscreen();
-        }
-    }
-
-    document.addEventListener('fullscreenchange', () => {
-        if (!document.fullscreenElement) {
-            setupArea.style.display = "block";
-            lockOverlay.style.display = "none";
-            typedBuffer = "";
-        }
-    });
-</script>
+        // Handle auto-cleanup if user bypasses hardware via system long-hold Escape override
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                setupArea.style.display = "block";
+                lockOverlay.style.display = "none";
+                typedBuffer = "";
+            }
+        });
+    </script>
 </body>
 </html>
